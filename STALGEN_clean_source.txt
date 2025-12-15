@@ -1,0 +1,162 @@
+STALGEN PROJECT SOURCE DOCUMENT
+------------------------------------------------------------
+PROJECT TITLE
+Automatisation de la Génération de Scénarios et Cas de Test Fonctionnels Assistée par IA – Validation Produit d’une Plateforme Stellantis à partir de Spécifications Fonctionnelles Textuelles.
+------------------------------------------------------------
+
+ORGANISME D’ACCUEIL
+- Entreprise : ALTEN Maroc (filiale du groupe ALTEN, leader mondial en ingénierie et IT Services).
+- Contexte : Projet réalisé au sein du département digital, dans le domaine du Software Testing.
+- Collaboration avec : Stellantis (industrie automobile).
+
+------------------------------------------------------------
+CONTEXTE DU PROJET
+- Objectif : Automatiser la génération des macro-scénarios et cas de test fonctionnels basés sur les documents CFD/SFD fournis par Stellantis.
+- Situation initiale : Rédaction manuelle lourde, lente, dépendante des testeurs.
+- Problème : 
+  * 1 mois de travail pour rédiger les cas de test selon la complexité du document.
+  * Risque d’erreurs humaines.
+  * Charge importante pour les testeurs.
+- Document source principal : SFD Word File (contient Business Need, Product Specifications, User Stories).
+
+------------------------------------------------------------
+OBJECTIFS DU PROJET
+- Automatiser :
+  1) Parsing du document Word.
+  2) Structuration des données (Business Need, Product Specs, User Stories).
+  3) Génération automatique de macro-scénarios + cas de test détaillés via LLM local.
+  4) Export final dans un fichier Excel conforme au template Stellantis/ALTEN.
+
+------------------------------------------------------------
+PIPELINE DU SYSTÈME STALGEN
+Flux général :
+Word (.docx) → Markdown (.md) → JSON (macro-scénarios + cas de test) → Excel (.xlsm)
+
+Étapes :
+1. Upload du SFD Word.
+2. Conversion Word → Markdown (python-docx).
+3. Extraction et structuration : Business Need, Product Specs, User Stories.
+4. Prompting LLM local (Ollama + Qwen).
+5. Génération JSON avec macro-scénarios & test cases.
+6. Conversion JSON → Excel (openpyxl).
+7. Téléchargement du fichier final.
+
+------------------------------------------------------------
+TECHNOLOGIES UTILISÉES
+- Python
+- python-docx (lecture Word)
+- pandas (manipulation données)
+- openpyxl (Excel)
+- Streamlit (interface utilisateur)
+- Ollama (LLM local)
+- Modèle utilisé : Qwen 3:8B exécuté localement
+- Matériel utilisé pour tests : i7‑12700H, 32GB RAM, RTX 4060 (16GB)
+
+------------------------------------------------------------
+ARCHITECTURE LOGICIELLE
+STALGEN/
+ ├── modules/
+ │    ├── WordParser.py (WordToMarkdownParser)
+ │    ├── DataExtractor.py (SFDDataExtractor)
+ │    ├── LLMPromptSystem.py (AdvancedLLMPromptSystem)
+ │    └── json_to_excel.py
+ ├── assets/
+ │    └── template.xlsm
+ ├── main.py (interface Streamlit)
+ └── requirements.txt
+
+------------------------------------------------------------
+MODULE 1 : WORD PARSER
+- Convertit .docx → Markdown.
+- Gère titres, listes, tableaux.
+- Méthodes clés :
+  * parse_and_save()
+  * parse()
+  * paragraph_to_markdown()
+  * table_to_markdown()
+
+------------------------------------------------------------
+MODULE 2 : STRUCTURATION SFD
+- Extrait 3 blocs :
+  * Business Need
+  * Product Specifications
+  * User Stories
+- Utilise expressions régulières + segmentation.
+- Méthode principale : extract()
+- Génère fichiers structurés par User Story (format YAML-like) via create_structured_files().
+
+------------------------------------------------------------
+MODULE 3 : LLM PROMPT SYSTEM
+Responsable : Génération des macro-scénarios + cas de test.
+
+Techniques utilisées :
+- Few-shot prompting (approche retenue).
+- Chain-of-Thought structuré.
+- Validation du JSON.
+- Retry mechanism avec message d’erreur réinjecté dans le prompt.
+
+Structure du prompt :
+1. System prompt (expert en tests automobiles).
+2. Few-shot examples.
+3. Template Chain-of-Thought.
+4. Validation prompt (structure JSON obligatoire).
+
+Méthode principale : generate_test_scenarios()
+
+Sortie attendue :
+[
+  {
+    "output_json": [
+      {
+        "macro_scenario": "...",
+        "test_cases": ["...", "..."]
+      }
+    ]
+  }
+]
+
+------------------------------------------------------------
+MODULE 4 : JSON → EXCEL
+- Utilise un template officiel (.xlsm).
+- Insère macro-scénarios et test cases.
+- Fusionne cellules pour macro-scénarios.
+- Supprime lignes inutiles.
+- Méthode principale : convert()
+
+------------------------------------------------------------
+INTERFACE STREAMLIT
+3 onglets :
+1. Home
+2. How It Works
+3. Process Document
+
+Fonctionnalités :
+- Upload du fichier
+- Suivi de progression
+- Résultats + métriques
+- Téléchargement du fichier Excel
+
+Sidebar :
+- Quick Start
+- Notes importantes
+- Bouton Exit
+
+------------------------------------------------------------
+TESTS ET VALIDATION
+- Validation métier faite par des QA seniors d’ALTEN.
+- Résultat : couverture fonctionnelle complète, tests exploitables.
+- Performances :
+  * 40 sec à 2 min pour un SFD 20–30 pages.
+  * Utilisation CPU/GPU élevée.
+  * Deux instances en parallèle maximum sur la machine de test.
+
+------------------------------------------------------------
+CONCLUSION EXTRAITE DU DOCUMENT
+- Projet permet d’automatiser une tâche critique du cycle de validation.
+- Amélioration du temps, fiabilité et traçabilité.
+- Projet formateur sur la collaboration ALTEN–Stellantis.
+- Expérience solide en testing, ingénierie logicielle et IA appliquée.
+
+------------------------------------------------------------
+END OF SOURCE DOCUMENT
+------------------------------------------------------------
